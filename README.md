@@ -223,6 +223,7 @@ Until ($result.complete) | (Milliseconds>$deadline)
 
 ## Error handling & troubleshooting
 
+- **4D reports `-9949` ("License or privilege error." / "The plug-in method cannot be executed.") and "The executable could not be loaded."** The plugin binary was not loaded, so none of its code ran; a connected reader is not needed for that, and no result object is returned. Check that `SCARD.bundle` is in the database's `Plugins` folder (or `4D.app/Contents/Plugins` for application-level plugins) and appears in `PLUGIN LIST`, that its code signature is intact (`codesign --verify --strict --verbose=2 SCARD.bundle`, then `xattr -dr com.apple.quarantine SCARD.bundle` if it was downloaded), and that it is built for the running macOS architecture. 4.0 requires 4D 19+ and macOS 11.5+; for 4D 18 and earlier, use a 1.x release (the 1.x command names differ).
 - **`warning` in the result (macOS).** The 4D application is not signed with `com.apple.security.smartcard`; CryptoTokenKit readers may not be visible. Re-sign the app with the entitlement.
 - **PaSoRi missing from the list on macOS.** The plugin finds it by USB vendor/product ID; check the USB connection and adapter, and that no other application holds the device.
 - **Read never completes with `success`.** No card was presented within `timeout` (RC-S380, Windows), or no card was on the reader when the read started (macOS CryptoTokenKit), or the card type does not match `card` (RC-S380).
